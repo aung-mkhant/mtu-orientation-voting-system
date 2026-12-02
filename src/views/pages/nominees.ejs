@@ -1,26 +1,40 @@
-<nav class="flex flex-row">
-<div>King</div>
-<div>Queen</div>
-<div>Smart</div>
-<div>Style</div>
-<div>Popular</div>
+<%
+  const c = {
+    king: ['male'],
+    queen: ['female'],
+    smart: ['male'],
+    style: ['female'],
+    popular: ['male', 'female']
+  };
+%>
+<nav class="flex flex-row categories">
+  <% Object.keys(c).forEach((key) => { %>
+    <div
+      class="category-btn <%= key === 'king' ? 'border-4 border-indigo-500' : '' %>"
+      data-category="<%= key %>" onclick="handleCategoryChange('<%= key %>')"
+    >
+      <%= key.charAt(0).toUpperCase() + key.slice(1) %>
+    </div>
+  <% }) %>
 </nav>
-<img src="/uploads/males/1.jpg" elevation="10"></img>
 <% nominees.forEach((nominee, index) => { %>
-<div>
-  <!-- <h1><%=  nominee.name %></h1>
+<div class="nominee-card <%= nominee.gender === 'Male' ? '': 'hidden' %>"
+  data-gender="<%= nominee.gender %>" data-number="<%= nominee.number %>" > 
+  <h1><%=  nominee.name %></h1>
   <h1><%=  nominee.major %></h1>
-  <img src="<%= nominee.imagePath %>" /> -->
-  <button><%= nominee.number %></button>
+  <img src="<%= nominee.imagePath %>" /> 
+<button type="button"
+onClick="handleVote('<%= nominee.number %>')"
+class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full">
+  <%= nominee.number %></button>
 </div>
 <% }) %>
 
 <form action="/" method="POST" novalidate class="flex flex-col gap-4">
-  <input type="hidden" name="king" id="input-king" value="" />
-  <input type="hidden" name="queen" id="input-queen" value="" />
-  <input type="hidden" name="smart" id="input-smart" value="" />
-  <input type="hidden" name="style" id="input-style" value="" />
-  <input type="hidden" name="popular" id="input-popular" value="" />
+  <% Object.keys(c).forEach((key) => { %>
+  <input type="hidden" name="<%= key %>" id="input-<%= key %>" value="" />
+  <% }) %>
+</form>
   <!-- Username Input -->
   <div class="flex flex-col gap-1">
     <label for="code">Code</label>
@@ -28,6 +42,7 @@
       type="text"
       id="username"
       name="username"
+      class="border-2"
       value="<%= typeof code !== 'undefined' ? code : (typeof formData !== 'undefined' ? formData.username : '') %>"
       readonly
       required
@@ -36,6 +51,29 @@
   <!-- Submit Button -->
   <button type="submit">Submit</button>
 </form>
+
+<script>
+const c = <%- JSON.stringify(c) %>;
+let selectedCategory = 'king';
+  function handleCategoryChange(category) {
+    selectedCategory = category;
+    document.querySelectorAll('.category-btn').forEach((btn) => {
+      btn.dataset.category === selectedCategory
+        ? btn.classList.add('border-4', 'border-indigo-500')
+        : btn.classList.remove('border-4', 'border-indigo-500');
+    });
+    document.querySelectorAll('.nominee-card').forEach((nominee) => {
+      nominee.classList.toggle(
+        'hidden',
+        !c[selectedCategory].includes(nominee.dataset.gender.toLowerCase())
+      );
+    });
+  }
+  function handleVote(number) {
+    const input = document.getElementById(`input-${selectedCategory}`);
+    input.value = number;
+  }
+</script>
 
 <%- contentFor('title') %>
 Foo Page

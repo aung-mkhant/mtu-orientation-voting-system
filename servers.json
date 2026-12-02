@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "local-dev-postgres",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "voting_db",
+      "Username": "admin",
+      "SSLMode": "prefer"
+    }
+  }
+}

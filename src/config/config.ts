@@ -3,11 +3,11 @@ loadEnvFile()
 
 export const PORT = process.env.PORT
 export const NODE_ENV = process.env.NODE_ENV
-export const DB_USER = process.env.DB_USER
-export const DB_PASSWORD = process.env.DB_PASSWORD
-export const DB_NAME = process.env.DB_NAME
-export const DB_PORT = process.env.DB_PORT
-export const DB_HOST = process.env.DB_HOST
+export const POSTGRES_USER = process.env.POSTGRES_USER
+export const POSTGRES_PASSWORD = process.env.POSTGRES_PASSWORD
+export const POSTGRES_DB = process.env.POSTGRES_DB
+export const POSTGRES_PORT = process.env.POSTGRES_PORT
+export const POSTGRES_HOST = process.env.POSTGRES_HOST
 export const JWT_SECRET = process.env.JWT_SECRET
-export const DB_URL = `postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}`
+export const POSTGRES_URL = `postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}`
 export const STATIC_URL = process.env.STATIC_URL

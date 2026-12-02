@@ -11,7 +11,6 @@ services:
       postgres:
         condition: service_healthy
     profiles: [prod]
-
   dev-server:
     build:
       context: .
@@ -27,11 +26,8 @@ services:
       postgres:
         condition: service_healthy
     profiles: [dev]
-
   postgres:
     image: postgres:17.4
-    ports:
-      - '5432:5432'
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_DB: ${DB_NAME}
@@ -49,6 +45,21 @@ services:
       retries: 5
     restart: unless-stopped
     # network_mode: "host"
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+      PGADMIN_LISTEN_PORT: 5050
+    ports:
+      - '5050:5050'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./servers.json:/pgadmin4/servers.json
+    depends_on:
+      - postgres
+    restart: unless-stopped
 
 volumes:
   postgres_data:
+  pgadmin_data:
