@@ -1,8 +1,10 @@
 import { eq, sql, or, count, desc } from 'drizzle-orm'
 import type { AnyPgColumn } from 'drizzle-orm/pg-core'
 import db from '../db/index.js'
-import { nominees, Title, votes } from '../db/schema.js'
+import { nominees, votes } from '../db/schema.js'
 import { STATIC_URL } from '../config/config.js'
+import type z from 'zod'
+import type { postNomineesSchema } from '../schemas/nominee.schema.js'
 
 export const getNomineeImageUrl = (gender: string, number: number) => {
   const folder = gender.toLowerCase() === 'male' ? 'males' : 'females'
@@ -20,6 +22,30 @@ export const getNominees = async () => {
     withImagePath(nominee),
   )
   return nomineesWithImagePath
+}
+export class UsedTokenError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'UsedTokenError'
+  }
+}
+export const createVote = async (
+  voteData: z.infer<typeof postNomineesSchema>,
+) => {
+  const [inserted] = await db
+    .insert(votes)
+    .values({
+      id: voteData.token,
+      kingNomineeId: voteData.king,
+      queenNomineeId: voteData.queen,
+      smartNomineeId: voteData.smart,
+      styleNomineeId: voteData.style,
+      popularNomineeId: voteData.popular,
+    })
+    .onConflictDoNothing({ target: votes.id })
+    .returning({ token: votes.id })
+  if (!inserted) throw new UsedTokenError('Token already used')
+  return inserted
 }
 export const getNomineeWithVotesByTitle = async (titleColumn: AnyPgColumn) => {
   const result = await db
@@ -65,12 +91,4 @@ export const getAllNomineesWithVotes = async () => {
     )
     .groupBy(nominees.id, nominees.name, nominees.number, nominees.gender)
   return nomineesWithVotes
-}
-export const updateNomineeTitleById = async (id: number, title: Title) => {
-  const [updatedNominee] = await db
-    .update(nominees)
-    .set({ title })
-    .where(eq(nominees.id, id))
-    .returning()
-  return updatedNominee
 }

@@ -7,73 +7,88 @@
     popular: ['male', 'female']
   };
 %>
+<!-- Navigation -->
 <nav class="flex flex-row categories">
   <% Object.keys(c).forEach((key) => { %>
-    <div
-      class="category-btn <%= key === 'king' ? 'border-4 border-indigo-500' : '' %>"
-      data-category="<%= key %>" onclick="handleCategoryChange('<%= key %>')"
-    >
-      <%= key.charAt(0).toUpperCase() + key.slice(1) %>
-    </div>
+  <div
+    class="category-btn <%= key === 'king' ? 'border-4 border-indigo-500' : '' %>"
+    data-category="<%= key %>"
+    onclick="handleCategoryChange('<%= key %>')"
+  >
+    <%= key.charAt(0).toUpperCase() + key.slice(1) %>
+  </div>
   <% }) %>
 </nav>
 <% nominees.forEach((nominee, index) => { %>
-<div class="nominee-card <%= nominee.gender === 'Male' ? '': 'hidden' %>"
-  data-gender="<%= nominee.gender %>" data-number="<%= nominee.number %>" > 
+<div
+  class="nominee-card <%= nominee.gender === 'Male' ? '': 'hidden' %>"
+  data-gender="<%= nominee.gender %>"
+  data-number="<%= nominee.number %>"
+>
   <h1><%=  nominee.name %></h1>
   <h1><%=  nominee.major %></h1>
-  <img src="<%= nominee.imagePath %>" /> 
-<button type="button"
-onClick="handleVote('<%= nominee.number %>')"
-class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full">
-  <%= nominee.number %></button>
+  <img src="<%= nominee.imagePath %>" loading="lazy" />
+  <button
+    type="button"
+    onClick="handleVote('<%= nominee.number %>')"
+    class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full"
+  >
+    <%= nominee.number %>
+  </button>
 </div>
 <% }) %>
 
-<form action="/" method="POST" novalidate class="flex flex-col gap-4">
+<form action="/nominees" method="POST" novalidate class="flex flex-col gap-4">
   <% Object.keys(c).forEach((key) => { %>
-  <input type="hidden" name="<%= key %>" id="input-<%= key %>" value="" />
+  <input
+    type="hidden"
+    name="<%= key %>"
+    id="input-<%= key %>"
+    value="<%= formData[key] %>"
+  />
   <% }) %>
-</form>
   <!-- Username Input -->
   <div class="flex flex-col gap-1">
-    <label for="code">Code</label>
+    <label for="token">Vote Token</label>
     <input
       type="text"
-      id="username"
-      name="username"
+      id="token"
+      name="token"
       class="border-2"
-      value="<%= typeof code !== 'undefined' ? code : (typeof formData !== 'undefined' ? formData.username : '') %>"
+      value="<%= formData.token %>"
       readonly
       required
     />
+    <% if (formData.error) { %>
+    <p class="text-red-500"><%= formData.error %></p>
+    <% } %>
   </div>
   <!-- Submit Button -->
   <button type="submit">Submit</button>
 </form>
 
 <script>
-const c = <%- JSON.stringify(c) %>;
-let selectedCategory = 'king';
-  function handleCategoryChange(category) {
-    selectedCategory = category;
-    document.querySelectorAll('.category-btn').forEach((btn) => {
-      btn.dataset.category === selectedCategory
-        ? btn.classList.add('border-4', 'border-indigo-500')
-        : btn.classList.remove('border-4', 'border-indigo-500');
-    });
-    document.querySelectorAll('.nominee-card').forEach((nominee) => {
-      nominee.classList.toggle(
-        'hidden',
-        !c[selectedCategory].includes(nominee.dataset.gender.toLowerCase())
-      );
-    });
-  }
-  function handleVote(number) {
-    const input = document.getElementById(`input-${selectedCategory}`);
-    input.value = number;
-  }
+  const c = <%- JSON.stringify(c) %>;
+  let selectedCategory = 'king';
+    function handleCategoryChange(category) {
+      selectedCategory = category;
+      document.querySelectorAll('.category-btn').forEach((btn) => {
+        btn.dataset.category === selectedCategory
+          ? btn.classList.add('border-4', 'border-indigo-500')
+          : btn.classList.remove('border-4', 'border-indigo-500');
+      });
+      document.querySelectorAll('.nominee-card').forEach((nominee) => {
+        nominee.classList.toggle(
+          'hidden',
+          !c[selectedCategory].includes(nominee.dataset.gender.toLowerCase())
+        );
+      });
+    }
+    function handleVote(number) {
+      const input = document.getElementById(`input-${selectedCategory}`);
+      input.value = number;
+    }
 </script>
 
 <%- contentFor('title') %>
-Foo Page
+Voting Page

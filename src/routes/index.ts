@@ -8,5 +8,10 @@ const router = express.Router()
 router.use('/admin', adminRoutes)
 router.use('/votes', voteRoutes)
 router.use('/nominees', nomineeRoutes)
+router.use('/success', (_req: Request, res: Response) => {
+  return res.status(200).render('pages/success', {
+    layout: '../views/layouts/public.layout.ejs',
+  })
+})
 
 export default router

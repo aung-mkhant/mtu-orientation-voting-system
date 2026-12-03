@@ -1,35 +1,73 @@
 import type { Request, Response } from 'express'
 import {
+  createVote,
   getNominees,
-  updateNomineeTitleById,
-} from '../services/nominees.services.js'
-import type { Title } from '../db/schema.js'
+  UsedTokenError,
+} from '../services/nominee.services.js'
+import { postNomineesSchema } from '../schemas/nominee.schema.js'
+import { ZodError } from 'zod'
+import type z from 'zod'
 
-export const renderNominees = async (_req: Request, res: Response) => {
+export const renderNominees = async (req: Request, res: Response) => {
   const nominees = await getNominees()
-  return res.render('pages/nominees', {
+  return res.status(200).render('pages/nominees', {
     nominees,
+    formData: {
+      token: req.query.token || null,
+      king: req.query.king || null,
+      queen: req.query.queen || null,
+      smart: req.query.smart || null,
+      style: req.query.style || null,
+      popular: req.query.popular || null,
+      error: undefined,
+    },
     layout: '../views/layouts/public.layout.ejs',
   })
 }
-export const setNomineeTitle = async (req: Request, res: Response) => {
-  const { id, title } = req.query as { id: string; title: Title }
-  if (!id || !title) {
-    return res.status(400).json({
-      success: false,
-      message: 'Nominee ID and title are required',
+export const postNominees = async (req: Request, res: Response) => {
+  try {
+    const result = postNomineesSchema.parse(req.body)
+    await createVote(result)
+    return res.redirect('/success')
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return returnNomineesWithError(res, {
+        status: 400,
+        formData: { ...req.body, error: error.issues.map((i) => i.message)[0] },
+      })
+    }
+    if (error instanceof UsedTokenError) {
+      return returnNomineesWithError(res, {
+        status: 409,
+        formData: { ...req.body, error: 'Token already used' },
+      })
+    }
+    return returnNomineesWithError(res, {
+      status: 500,
+      formData: {
+        ...req.body,
+        error: 'An error occurred while processing your request.',
+      },
     })
   }
-  const updatedNominee = await updateNomineeTitleById(Number(id), title)
-  if (!updatedNominee) {
-    return res.status(404).json({
-      success: false,
-      message: 'Nominee not found',
-    })
-  }
-  return res.status(200).json({
-    success: true,
-    message: 'Title updated successfully',
-    data: updatedNominee,
+}
+const returnNomineesWithError = async (
+  res: Response,
+  {
+    status = 200,
+    formData,
+  }: {
+    status: number
+    formData: Record<
+      keyof z.infer<typeof postNomineesSchema>,
+      number | null
+    > & { error: string | undefined }
+  },
+) => {
+  const nominees = await getNominees()
+  return res.status(status).render('pages/nominees', {
+    nominees,
+    formData,
+    layout: '../views/layouts/public.layout.ejs',
   })
 }

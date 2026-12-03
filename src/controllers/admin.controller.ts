@@ -4,7 +4,7 @@ import { getVotes } from '../services/votes.services.js'
 import {
   getAllNomineesWithVotes,
   getNomineeWithVotesByTitle,
-} from '../services/nominees.services.js'
+} from '../services/nominee.services.js'
 import { votes } from '../db/schema.js'
 
 export const categoryMap = Object.freeze({

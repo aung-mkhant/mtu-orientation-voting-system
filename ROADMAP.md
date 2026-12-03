@@ -1,5 +1,7 @@
 # Stuff to fix
 
+CE,Archi, ME,CEIT,EP,EC,ChE,MC,Bio-T,Agri,NT
+
 Make sure /results without params return the same data structure as
 /results/:title
 
@@ -18,9 +20,12 @@ optimize image uploads to 800px and webp
 
 programmatically generate QR codes and maybe generate a CSV file
 
-maybe implement an error page?
+implment invalid token check, invalid number vote check
 
-# Stuff done
+## Stuff done
 
-/admin/login - Admin login successful /nominees - Nominees page rendered
+/admin/login - Admin login successful
+
+/nominees - Nominees page rendered
+
 /nominees - show nominees for voting
