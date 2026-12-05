@@ -1,10 +1,9 @@
 import type { Request, Response } from 'express'
-import { authenticateAdmin } from '../services/admin.services.js'
-import { getVotes } from '../services/votes.services.js'
 import {
-  getAllNomineesWithVotes,
-  getNomineeWithVotesByTitle,
-} from '../services/nominee.services.js'
+  authenticateAdmin,
+  getNomineesWithVotes,
+} from '../services/admin.services.js'
+import { getNomineesByCategory } from '../services/admin.services.js'
 import { votes } from '../db/schema.js'
 
 export const categoryMap = Object.freeze({
@@ -26,33 +25,32 @@ export const adminLogin = async (req: Request, res: Response) => {
   return res.redirect('/admin/dashboard')
 }
 export const renderDashboard = async (_req: Request, res: Response) => {
-  const votes = await getVotes()
+  const [kings, queens, smart, style, popular] = await Promise.all([
+    getNomineesByCategory(categoryMap.king),
+    getNomineesByCategory(categoryMap.queen),
+    getNomineesByCategory(categoryMap.smart),
+    getNomineesByCategory(categoryMap.style),
+    getNomineesByCategory(categoryMap.popular),
+  ])
   return res.render('pages/admin/dashboard', {
-    votes,
     layout: '../views/layouts/admin.layout.ejs',
-  })
-}
-export const renderNomineesWithVotes = async (_req: Request, res: Response) => {
-  const nominees = await getAllNomineesWithVotes()
-  return res.render('pages/admin/nominees/', {
-    nominees,
+    nominees: { kings, queens, smart, style, popular },
   })
 }
 
 export const handleNomineeCreation = (req: Request, res: Response) => {
   const { name } = req.body
-  return
+  return res
+    .status(200)
+    .json({ message: `Nominee ${name} created successfully` })
 }
 export const renderNomineeCreationForm = async (
   _req: Request,
   res: Response,
 ) => {
-  return res.render('pages/admin/nominees/new')
-}
-export const renderResultsByCategory = async (req: Request, res: Response) => {
-  const { category } = req.params as { category: keyof typeof categoryMap }
-  const nominees = await getNomineeWithVotesByTitle(categoryMap[category])
-  return res.render('pages/admin/results/', {
+  const nominees = await getNomineesWithVotes()
+  return res.render('pages/admin/nominees/new', {
+    layout: '../views/layouts/admin.layout.ejs',
     nominees,
   })
 }

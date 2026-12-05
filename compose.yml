@@ -29,9 +29,9 @@ services:
   postgres:
     image: postgres:17.4
     environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       TZ: America/Chicago
       PGTZ: America/Chicago
     volumes:
@@ -39,7 +39,7 @@ services:
       # - ./logs:/var/log/postgresql
       # - ./certs:/var/lib/postgresql/certs
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U  ${DB_USER} -d ${DB_NAME}']
+      test: ['CMD-SHELL', 'pg_isready -U  ${POSTGRES_USER} -d ${POSTGRES_DB}']
       interval: 5s
       timeout: 5s
       retries: 5

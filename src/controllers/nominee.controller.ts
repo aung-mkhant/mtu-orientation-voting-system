@@ -51,6 +51,7 @@ export const postNominees = async (req: Request, res: Response) => {
     })
   }
 }
+// Helper function for rendering nominees page with error message
 const returnNomineesWithError = async (
   res: Response,
   {

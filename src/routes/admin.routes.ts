@@ -4,8 +4,6 @@ import {
   handleNomineeCreation,
   renderDashboard,
   renderNomineeCreationForm,
-  renderNomineesWithVotes,
-  renderResultsByCategory,
 } from '../controllers/admin.controller.js'
 import authenticateToken from '../middlewares/auth.middlware.js'
 
@@ -19,9 +17,7 @@ router.post('/login', adminLogin)
 router.use(authenticateToken)
 
 router.get('/dashboard', renderDashboard)
-router.get('/nominees', renderNomineesWithVotes)
 router.get('/nominees/new', renderNomineeCreationForm)
-router.post('/nominees', handleNomineeCreation)
+router.post('/nominees/new', handleNomineeCreation)
 
-router.get('/results/:category', renderResultsByCategory)
 export default router
